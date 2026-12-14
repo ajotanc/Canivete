@@ -5,6 +5,12 @@ export function isUsableSlug(value: string): boolean {
   return value.length >= LIMITS.slugMin && !RESERVED_SLUGS.has(value)
 }
 
+/** Gera um slug pronto a partir do nome do grupo (cortado no limite), ou null se não for aproveitável. */
+export function suggestSlug(value: string): string | null {
+  const candidate = trimSlug(slugifyInput(value).slice(0, LIMITS.slugMax))
+  return isUsableSlug(candidate) ? candidate : null
+}
+
 /** Tira os hífens das pontas (o do fim aparece enquanto a pessoa digita um espaço). */
 export function trimSlug(value: string): string {
   return value.replace(/^-+|-+$/g, '')

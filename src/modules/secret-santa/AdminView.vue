@@ -66,7 +66,7 @@ import { DATE_PICKER } from '@/core/config'
 import { formatMoney, parseMoney } from '@/lib/money'
 import { GROUP_COLORS, LIMITS, MIN_PARTICIPANTS_TO_DRAW } from './constants'
 import { eventCountdown, formatEventDate } from './lib/event'
-import { slugifyInput, trimSlug } from './lib/slug'
+import { isUsableSlug, slugifyInput, suggestSlug, trimSlug } from './lib/slug'
 import { inviteUrl, mePath, whatsappDrawnUrl, whatsappPendingUrl, whatsappReminderUrl, whatsappUrl } from './lib/links'
 
 const route = useRoute()
@@ -121,7 +121,12 @@ const deleteOpen = ref(false)
 const deleting = ref(false)
 
 const origin = window.location.origin
-const invite = computed(() => inviteUrl(window.location.origin, groupId.value, slug.value))
+const effectiveSlug = computed(() => {
+  const draft = trimSlug(slugDraft.value)
+  if (isUsableSlug(draft)) return draft
+  return slug.value ?? suggestSlug(groupName.value)
+})
+const invite = computed(() => inviteUrl(origin, groupId.value, effectiveSlug.value))
 const hasMyself = computed(() => participants.value.some((p) => p.isOrganizer))
 const myName = computed(() => participants.value.find((p) => p.isOrganizer)?.name ?? '')
 const canDraw = computed(() => status.value === 'open' && participants.value.length >= MIN_PARTICIPANTS_TO_DRAW)
@@ -169,7 +174,7 @@ async function refresh(silent = false) {
     }
     slug.value = group.slug
     // O texto do link já vem sugerido a partir do nome do grupo; o organizador só confirma ou troca.
-    slugDraft.value ||= group.slug ?? trimSlug(slugifyInput(group.name))
+    slugDraft.value ||= group.slug ?? suggestSlug(group.name) ?? ''
     status.value = result.status
     participants.value = result.participants
     exclusions.value = result.exclusions ?? []
@@ -730,7 +735,7 @@ async function onDraw() {
                       @blur="slugDraft = trimSlug(slugDraft)"
                     />
                     <InputGroupAddon align="inline-end">
-                      <InputGroupButton type="submit" variant="default" size="sm" :disabled="savingSlug || slugDraft.trim().length < LIMITS.slugMin">Salvar</InputGroupButton>
+                      <InputGroupButton type="submit" variant="default" size="sm" :disabled="savingSlug || !isUsableSlug(trimSlug(slugDraft))">Salvar</InputGroupButton>
                     </InputGroupAddon>
                   </InputGroup>
                   <FieldDescription class="break-all">{{ inviteUrl(origin, groupId, slugDraft ? trimSlug(slugDraft) : null) }}</FieldDescription>

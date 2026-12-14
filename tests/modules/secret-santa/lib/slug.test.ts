@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUsableSlug, slugifyInput, trimSlug } from '@/modules/secret-santa/lib/slug'
+import { isUsableSlug, slugifyInput, suggestSlug, trimSlug } from '@/modules/secret-santa/lib/slug'
 
 describe('slugifyInput', () => {
   it('troca espaços por hífen e tira acentos', () => {
@@ -28,5 +28,23 @@ describe('isUsableSlug', () => {
     expect(isUsableSlug('familia')).toBe(true)
     expect(isUsableSlug('oi')).toBe(false)
     expect(isUsableSlug('admin')).toBe(false)
+  })
+})
+
+describe('suggestSlug', () => {
+  it('gera slug pronto a partir do nome do grupo', () => {
+    expect(suggestSlug('Família da Bagunça')).toBe('familia-da-bagunca')
+  })
+
+  it('corta nomes longos no limite sem deixar hífen solto no fim', () => {
+    const slug = suggestSlug('Amigo Secreto da Firma e Amigos do Futebol 2026')
+    expect(slug).not.toBeNull()
+    expect(slug!.length).toBeLessThanOrEqual(40)
+    expect(slug!.endsWith('-')).toBe(false)
+  })
+
+  it('devolve null para nomes curtos demais ou reservados', () => {
+    expect(suggestSlug('Oi')).toBeNull()
+    expect(suggestSlug('Admin')).toBeNull()
   })
 })

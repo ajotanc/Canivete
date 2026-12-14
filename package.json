@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
+    "provision": "node scripts/provision.mjs",
     "generate-pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {

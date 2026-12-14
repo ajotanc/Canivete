@@ -30,6 +30,7 @@ import { adminPath } from './lib/links'
 import { CREATE_STEP_TITLES, LIMITS, PIN_LENGTH } from './constants'
 import { isPin } from './lib/pin'
 import { saveCredentials } from './lib/session'
+import { suggestSlug } from './lib/slug'
 
 const router = useRouter()
 const { user, ready } = useAuth()
@@ -95,8 +96,10 @@ async function onSubmit() {
   error.value = ''
   loading.value = true
   try {
+    const slug = suggestSlug(name.value)
     const { groupId } = await createGroup({
       name: name.value,
+      ...(slug ? { slug } : {}),
       budget: parseMoney(budget.value),
       eventDate: eventDate.value,
       ...(participates.value
